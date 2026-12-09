@@ -75,7 +75,7 @@ styles = {
                                '<w:spacing w:before="0" w:after="80" w:line="240" w:lineRule="auto" />'
                                '<w:ind w:left="567" w:hanging="567" /><w:jc w:val="left" />'),
 }
-if "--achemso" in sys.argv[3:]:
+if "--achemso" in sys.argv[3:] or "--article" in sys.argv[3:]:
     styles.update({
         "Affiliation": pstyle("Affiliation", "Affiliation",
                               ppr='<w:spacing w:before="0" w:after="60" w:line="276" w:lineRule="auto" /><w:jc w:val="center" />',
@@ -95,6 +95,11 @@ if "--achemso" in sys.argv[3:]:
         "TOCGraphic": pstyle("TOCGraphic", "TOC Graphic", based="Figure",
                              ppr='<w:suppressLineNumbers /><w:spacing w:before="120" w:after="0" w:line="240" w:lineRule="auto" /><w:jc w:val="center" />'),
     })
+
+if "--article" in sys.argv[3:]:   # standard classes: affiliation lines upright, \small
+    styles["Affiliation"] = pstyle("Affiliation", "Affiliation",
+                                   ppr='<w:spacing w:before="0" w:after="60" w:line="276" w:lineRule="auto" /><w:jc w:val="center" />',
+                                   rpr=sz(20))
 
 with zipfile.ZipFile(src) as zin:
     items = {n: zin.read(n) for n in zin.namelist()}

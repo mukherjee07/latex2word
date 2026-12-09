@@ -9,7 +9,7 @@ tex, docx = sys.argv[1:3]
 GREEK = {"alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "epsilon": "ϵ", "varepsilon": "ε", "zeta": "ζ",
          "eta": "η", "theta": "θ", "kappa": "κ", "lambda": "λ", "mu": "μ", "nu": "ν", "xi": "ξ", "rho": "ρ",
          "sigma": "σ", "tau": "τ", "phi": "ϕ", "varphi": "φ", "chi": "χ", "psi": "ψ", "omega": "ω", "pi": "π",
-         "Gamma": "Γ", "Delta": "Δ", "Theta": "Θ", "Lambda": "Λ", "Sigma": "Σ", "Phi": "Φ", "Psi": "Ψ", "Omega": "Ω",
+         "Gamma": "Γ", "Delta": "Δ", "Pi": "Π", "Xi": "Ξ", "Upsilon": "Υ", "Theta": "Θ", "Lambda": "Λ", "Sigma": "Σ", "Phi": "Φ", "Psi": "Ψ", "Omega": "Ω",
          "langle": "⟨", "rangle": "⟩", "sum": "∑", "prod": "∏", "int": "∫", "infty": "∞", "partial": "∂",
          "nabla": "∇", "propto": "∝", "approx": "≈", "pm": "±", "leq": "≤", "geq": "≥", "le": "≤", "ge": "≥", "times": "×"}
 FUNCS = ("ln", "log", "exp", "cos", "sin", "tan", "cosh", "sinh", "tanh", "lim", "max", "min")

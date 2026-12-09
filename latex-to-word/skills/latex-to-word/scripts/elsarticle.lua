@@ -12,8 +12,8 @@ local div_styles = {
   tocgraphic = 'TOC Graphic',    -- achemso: the framed TOC entry, as one picture
 }
 
--- achemso reference labels: ZZBIB<form><n>L<label>ZZ, form P = (label), D = label., N = label
-local LABEL_FORMS = {P = '(%s)', D = '%s.', N = '%s'}
+-- achemso reference labels: ZZBIB<form><n>L<label>ZZ, form P = (label), D = label., N = label, B = [label]
+local LABEL_FORMS = {P = '(%s)', D = '%s.', N = '%s', B = '[%s]'}
 
 local TAB = pandoc.RawInline('openxml', '<w:r><w:tab/></w:r>')
 
@@ -53,7 +53,7 @@ function Para(el)
   local n = c[1] and c[1].t == 'Str' and c[1].text:match('^ZZBIB(%d+)ZZ$')
   local label = n and ('[' .. n .. ']')
   if c[1] and c[1].t == 'Str' and not n then
-    local form, num, lab = c[1].text:match('^ZZBIB([PDN])(%d+)L(%w*)ZZ$')
+    local form, num, lab = c[1].text:match('^ZZBIB([PDNB])(%d+)L(%w*)ZZ$')
     if form then n, label = num, string.format(LABEL_FORMS[form], lab) end
   end
   if n then

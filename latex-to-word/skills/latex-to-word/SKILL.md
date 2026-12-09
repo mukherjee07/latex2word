@@ -1,6 +1,6 @@
 ---
 name: latex-to-word
-description: Convert a LaTeX manuscript or Supporting Information (main.tex + .bib + figures) into a submission-ready Word .docx with numbered equations, SVG figures, the journal's front matter, tables, and either live EndNote citations from a dedicated per-paper library or static numbered citations. Ready-made pipelines for Elsevier elsarticle and ACS achemso; any other class or unusual construct is adapted on the spot. Also covers DOI verification, a one-PDF-per-figure upload set, an optional marked (redline) copy against an earlier version, and sentence-level checks against the compiled PDF. Use when the user wants a LaTeX paper or SI as a Word/.docx file for journal submission, an EndNote library for a paper, a manuscript with changes marked, or journal-ready figure files. The EndNote and Word steps need macOS with EndNote 21 and Microsoft Word.
+description: Convert a LaTeX manuscript or Supporting Information (main.tex + .bib + figures) into a submission-ready Word .docx with numbered equations, SVG figures, the journal's front matter, tables, and either live EndNote citations from a dedicated per-paper library or static numbered citations. Ready-made pipelines for Elsevier elsarticle, ACS achemso and the standard article/report classes with natbib; any other class or unusual construct is adapted on the spot. Also covers DOI verification, a one-PDF-per-figure upload set, an optional marked (redline) copy against an earlier version, and sentence-level checks against the compiled PDF. Use when the user wants a LaTeX paper or SI as a Word/.docx file for journal submission, an EndNote library for a paper, a manuscript with changes marked, or journal-ready figure files. The EndNote and Word steps need macOS with EndNote 21 and Microsoft Word.
 ---
 
 # LaTeX → Word manuscript
@@ -8,10 +8,13 @@ description: Convert a LaTeX manuscript or Supporting Information (main.tex + .b
 Turns a LaTeX paper into a Word file whose text, citations, equations and figures match the
 compiled PDF. Scripts live in `scripts/` next to this file. Detailed procedures are in
 `reference/`: read the file for a step before doing it.
-`build.sh` picks the pipeline from `\documentclass`: `achemso` (ACS; also read
-`reference/achemso.md` before building) or `elsarticle` (Elsevier). For anything else, or anything
-the scripts don't handle, see **When something is unusual** at the end: adapt the pipeline, don't
-stop at it.
+`build.sh` picks the pipeline from `\documentclass`:
+- `achemso` (ACS): also read `reference/achemso.md` before building;
+- `article` or `report` with natbib: also read `reference/article.md`, and `achemso.md` for floats
+  and tables;
+- `elsarticle` (Elsevier).
+For anything else, or anything the scripts don't handle, see **When something is unusual** at
+the end: adapt the pipeline, don't stop at it.
 
 ## Ground rules (learned the hard way)
 
@@ -68,18 +71,21 @@ rsync -a --exclude .DS_Store "<paper folder>/" "$B/"
 PYMUPDF_PYTHON=<venv>/bin/python scripts/build.sh "$B" main "$B/main.docx" [cites.json]
 ```
 - Without `cites.json`: citations become static numbers with internal links to a reference list
-  rebuilt from the `.bbl`: `[1–3]` for elsarticle, and for achemso the journal's own form
-  (superscript after punctuation as natmove places them, or round `(1)`).
+  rebuilt from the `.bbl`: `[1–3]` for elsarticle, for achemso the journal's own form
+  (superscript after punctuation as natmove places them, or round `(1)`), and for article/report
+  natbib's own form (superscript, `(1)` or `[1]`, with its separator).
 - With `cites.json` (step 3): citations become EndNote placeholders `{Author, Year #Rec}`.
 - The prep script checks its section, float and equation numbers against the `.aux` file and
-  prints `warnings=N`. It must be 0. For achemso it also prints the class settings it found
-  (journal, citation style, headings on/off); check they match the PDF.
+  prints `warnings=N`. It must be 0. For achemso and article/report it also prints the settings
+  it found (journal or class, citation style and separator, headings, caption labels); check they
+  match the PDF.
 - What the build produces:
   - **Layout:** US Letter, Times New Roman 12 pt, 1.5 spacing, page numbers (`S-1` for an achemso
     SI), no line numbers.
   - **Front matter:** elsarticle: authors with affiliation letters, ∗/∗∗ corresponding authors,
     abstract, keywords. achemso: authors with †/‡/¶ marks, ∗ for corresponding authors, the
-    E-mail (and Phone/Fax) line, abstract.
+    E-mail (and Phone/Fax) line, abstract. article/report: the author names and the affiliation and
+    note lines as typed in `\author`, abstract.
   - **Headings and equations:** section numbers typed into Word's built-in Heading styles;
     equations numbered with Word's native `#(n)` form.
   - **Figures:** a 300 dpi PNG with an SVG for vector figures, captioned "Figure N:". achemso
@@ -119,7 +125,8 @@ the figure dir is the build folder (`$B`), which holds one PDF per float.
 ### 5. Verify (always, before calling the work done), see `reference/verification.md`
 - elsarticle: `scripts/compare_docx_pdf.py main.docx main.pdf` and
   `scripts/check_scripts.py main.docx main.pdf`.
-- achemso: `scripts/compare_achemso.py` and `scripts/check_scripts_achemso.py` (same arguments).
+- achemso: `scripts/compare_achemso.py` and `scripts/check_scripts_achemso.py` (same arguments);
+  article/report: `scripts/compare_article.py` and `scripts/check_scripts_article.py`.
 - Both compare the text and captions word by word, citations, equation numbers and the reference
   list entry by entry, then every sub-/superscript and every non-ASCII symbol.
 - `scripts/check_equations.py main.tex main.docx`: the symbols of every display equation against
@@ -146,9 +153,9 @@ the verification steps decide when the work is done.
 - **Work on copies.** Copy the scripts into the build folder and change them there. An installed
   skill may be read-only, and a plugin update would overwrite edits. If a fix is general, offer to
   add it to the skill.
-- **Another document class** (revtex, rsc, Wiley, IEEEtran, plain `article`, …): `build.sh` would
-  fall back to the elsarticle pipeline, so don't run it unchanged. Write a prep script for the
-  class, starting from the closer of `prep.py` and `prep_achemso.py`.
+- **Another document class** (revtex, rsc, Wiley, IEEEtran, …): `build.sh` would fall back to the
+  elsarticle pipeline, so don't run it unchanged. Write a prep script for the class, starting from
+  the closest of `prep.py`, `prep_achemso.py` and `prep_article.py`.
   - Usually only these change: the front matter, headings, the citation style and the
     reference-list format.
   - Figures, tables, equations, `post.py`, `elsarticle.lua` and the checks carry over.

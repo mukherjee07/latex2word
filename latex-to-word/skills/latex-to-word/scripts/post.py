@@ -174,7 +174,7 @@ if TABLES:
         before = doc[pos:m.start()]
         # the Table Caption paragraph pandoc puts right before the table
         k = before.rfind('<w:pStyle w:val="TableCaption" />')
-        if k != -1:
+        if k != -1 and (not RULES or (RULES[t] or {}).get("tpt", True)):
             before = before[:k] + f'<w:pStyle w:val="TableCaption" /><w:ind w:left="{ind}" w:right="{ind}" />' + \
                      before[k + len('<w:pStyle w:val="TableCaption" />'):]
         out.append(before + tbl)
@@ -184,7 +184,10 @@ if TABLES:
         if after:
             notes = after.group(0).replace('<w:pStyle w:val="TableNote" />',
                                            f'<w:pStyle w:val="TableNote" /><w:keepNext /><w:ind w:left="{ind}" w:right="{ind}" />')
-            notes = notes.replace('<w:pStyle w:val="TableFootnote" />', '<w:pStyle w:val="TableFootnote" /><w:keepNext />')
+            fw = (RULES[t] or {}).get("foot_width") if RULES else None
+            foot_ppr = ('<w:keepNext /><w:ind w:left="%d" w:right="%d" /><w:jc w:val="both" />' % ((int(TEXT_TW * (1 - fw) / 2),) * 2)
+                        if fw else '<w:keepNext />')   # a note in a minipage of its own width: justified in it
+            notes = notes.replace('<w:pStyle w:val="TableFootnote" />', '<w:pStyle w:val="TableFootnote" />' + foot_ppr)
             k = notes.rfind("<w:keepNext />")
             notes = notes[:k] + notes[k + len("<w:keepNext />"):]   # the last note does not bind to the text after it
             out.append(notes)

@@ -81,6 +81,10 @@ log = open(os.path.join(build, "pdflatex_figs.log"), "a")
 tw = re.search(r"\\textwidth=([\d.]+)pt", open(os.path.join(build, stem + ".log"), errors="replace").read())
 TEXTWIDTH_PT = float(tw.group(1)) if tw else 469.75539
 TEXTWIDTH_IN = TEXTWIDTH_PT / 72.27
+# the manuscript's font size for the standalone pages (achemso: 12pt; article: its own option)
+cm = re.search(r"\\documentclass\s*\[([^\]]*)\]", pre)
+cs = re.search(r"\b(10|11|12)pt\b", cm.group(1)) if cm else None
+CLASS_SIZE = cs.group(0) if cs else "12pt"
 os.makedirs(os.path.join(build, "png"), exist_ok=True)
 os.makedirs(os.path.join(build, "svg"), exist_ok=True)
 
@@ -96,7 +100,7 @@ while m:
     m = re.search(r"\\setkeys\{acs\}\s*\{", sa_pre)
 loaded = " ".join(re.findall(r"\\(?:usepackage|RequirePackage)\s*(?:\[[^\]]*\])?\s*\{([^}]*)\}", pre))
 achemso_pkgs = ",".join(p for p in ("graphicx", "caption", "float", "url") if not re.search(r"\b%s\b" % p, loaded))
-STANDALONE = r"""\documentclass[12pt]{article}
+STANDALONE = r"""\documentclass[%s]{article}
 %s
 %s
 \usepackage{geometry}\geometry{reset,paperwidth=8.5in,paperheight=22in,textwidth=%.5fpt,textheight=20in}
@@ -158,7 +162,7 @@ def svg_from(pdf, out):
 def typeset(name, body):
     """body alone on a standalone page with the manuscript preamble, cropped to its ink"""
     tex = os.path.join(build, name + "_standalone.tex")
-    open(tex, "w", encoding="utf8").write(STANDALONE % (
+    open(tex, "w", encoding="utf8").write(STANDALONE % (CLASS_SIZE,
         "\\usepackage{%s}" % achemso_pkgs if achemso_pkgs else "", sa_pre, TEXTWIDTH_PT, body))
     r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", os.path.basename(tex)],
                        cwd=build, stdout=log, stderr=log)
